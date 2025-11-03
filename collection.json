@@ -1,0 +1,6506 @@
+{
+	"info": {
+		"_postman_id": "59faebb9-9b71-4e36-a923-62c5a26fc83b",
+		"name": "New Collection",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48926572",
+		"_collection_link": "https://hyc-75acd37b-9913296.postman.co/workspace/Hylon's-Workspace~b01573f9-4a34-4e89-845a-7880b17f8754/collection/48926572-59faebb9-9b71-4e36-a923-62c5a26fc83b?action=share&source=collection_link&creator=48926572"
+	},
+	"item": [
+		{
+			"name": "Activation -> Confirm -> Reconcilication",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"HERZ003\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reconciliation",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let today = new Date();\r",
+									"let yyyyMMdd = today.toISOString().slice(0,10).replace(/-/g, '');\r",
+									"pm.globals.set(\"businessDate\", yyyyMMdd);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"businessDate\": \"{{businessDate}}\",\r\n    \"reconciliationRecords\": [\r\n        {\r\n            \"terminalTxNo\": \"\",\r\n            \"lineCount\": 1,\r\n            \"terminalId\": \"{{terminalId}}\",\r\n            \"cashierId\": \"{{cashierId}}\",\r\n            \"transactionNumber\": \"{{transactionNumber}}\",\r\n            \"referenceNumber\": \"{{referenceNumber}}\",\r\n            \"transactionType\": \"A\",\r\n            \"cardNumber\": \"{{cardNumber}}\",\r\n            \"currency\": \"TWD\",\r\n            \"amount\": 50,\r\n            \"balance\": 0,\r\n            \"handlingFee\": 0,\r\n            \"finalStatus\": \"Y\"\r\n        }\r\n    ]\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reconciliation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reconciliation"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Redemption -> Confirm -> Reconcilication",
+			"item": [
+				{
+					"name": "Redeem",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Redemption 變數確認\");\r",
+									"\r",
+									"[\r",
+									"  \"activationCardNumber\",  // 來自 Activation response.cardNumber\r",
+									"  \"cashierId\",             // 來自 Activation request.cashierId\r",
+									"  \"terminalId\",            // 來自 Activation request.terminalId\r",
+									"  \"transactionNumber\"      // 來自 Activation request.transactionNumber\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Redemption response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Redemption 成功，referenceNumber:\", res.referenceNumber);\r",
+									"\r",
+									"    // 從 request body 取出 transactionNumber\r",
+									"    let req = JSON.parse(pm.request.body);\r",
+									"    pm.globals.set(\"transactionNumber\", req.transactionNumber);\r",
+									"    console.log(\" 儲存 transactionNumber:\", req.transactionNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Redemption 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									"\r",
+									"// 清除不再需要的變數（視情況使用）\r",
+									"[\"activationCardNumber\"].forEach(key => {\r",
+									"    pm.globals.unset(key);\r",
+									"    console.log(` 已清除 ${key}`);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.7",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"merchantId\": \"{{username}}\",\n  \"terminalId\": \"{{terminalId}}\",\n  \"cashierId\": \"{{cashierId}}\",\n  \"transactionNumber\": \"{{transactionNumber}}\",\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"amount\": 10\n}\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/redemption",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"redemption"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reconciliation",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 設定 businessDate（格式 yyyyMMdd）\r",
+									"let today = new Date();\r",
+									"let yyyyMMdd = today.toISOString().slice(0,10).replace(/-/g, '');\r",
+									"pm.globals.set(\"businessDate\", yyyyMMdd);\r",
+									"\r",
+									"// 模擬分組 log：確認必要變數是否存在\r",
+									"console.log(\" === reconciliation 變數確認開始 ===\");\r",
+									"\r",
+									"[\r",
+									"  \"transactionNumber\",\r",
+									"  \"referenceNumber\",\r",
+									"  \"terminalId\",\r",
+									"  \"cashierId\",\r",
+									"  \"cardNumber\"\r",
+									"].forEach(key => {\r",
+									"  const val = pm.globals.get(key);\r",
+									"  if (!val || val.includes(\"{{\")) {\r",
+									"    throw new Error(`❌ [Reconciliation] ${key} 為空或未解析，請確認前一筆交易是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, val);\r",
+									"  }\r",
+									"});\r",
+									"\r",
+									"console.log(\" === reconciliation 變數確認結束 ===\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let req = JSON.parse(pm.request.body);\r",
+									"pm.globals.set(\"transactionNumber\", req.transactionNumber);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"businessDate\": \"{{businessDate}}\",\r\n    \"reconciliationRecords\": [\r\n        {\r\n            \"terminalTxNo\": \"\",\r\n            \"lineCount\": 1,\r\n            \"terminalId\": \"{{terminalId}}\",\r\n            \"cashierId\": \"{{cashierId}}\",\r\n            \"transactionNumber\": \"{{transactionNumber}}\",\r\n            \"referenceNumber\": \"{{referenceNumber}}\",\r\n            \"transactionType\": \"A\",\r\n            \"cardNumber\": \"{{cardNumber}}\",\r\n            \"currency\": \"TWD\",\r\n            \"amount\": 50,\r\n            \"balance\": 0,\r\n            \"handlingFee\": 0,\r\n            \"finalStatus\": \"Y\"\r\n        }\r\n    ]\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reconciliation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reconciliation"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reload -> Confirm -> Reconcilication",
+			"item": [
+				{
+					"name": "Reload",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Reload 變數確認\");\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									"console.log(\"transactionNumber:\", pm.globals.get(\"transactionNumber\"));\r",
+									"console.log(\"cardNumber:\", pm.globals.get(\"cardNumber\")); //  Activation response.cardNumber \r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"gencode\": \"\",\r\n  \"cardNumber\": \"{{cardNumber}}\",\r\n  \"track2Data\": \"\",\r\n  \"amount\": \"10\",\r\n  \"note\": \"\",\r\n  \"reason\": \"\",\r\n  \"validityDate\": \"\",\r\n  \"mobileNo\": \"\",\r\n  \"basketAmount\": \"\",\r\n  \"basketCategories\": \"\",\r\n  \"pinCode\": \"\",\r\n  \"EAN128\": \"\",\r\n  \"bin\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reload",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reload"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reconciliation",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let today = new Date();\r",
+									"let yyyyMMdd = today.toISOString().slice(0,10).replace(/-/g, '');\r",
+									"pm.globals.set(\"businessDate\", yyyyMMdd);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"businessDate\": \"{{businessDate}}\",\r\n    \"reconciliationRecords\": [\r\n        {\r\n            \"terminalTxNo\": \"\",\r\n            \"lineCount\": 1,\r\n            \"terminalId\": \"{{terminalId}}\",\r\n            \"cashierId\": \"{{cashierId}}\",\r\n            \"transactionNumber\": \"{{transactionNumber}}\",\r\n            \"referenceNumber\": \"{{referenceNumber}}\",\r\n            \"transactionType\": \"A\",\r\n            \"cardNumber\": \"{{cardNumber}}\",\r\n            \"currency\": \"TWD\",\r\n            \"amount\": 50,\r\n            \"balance\": 0,\r\n            \"handlingFee\": 0,\r\n            \"finalStatus\": \"Y\"\r\n        }\r\n    ]\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reconciliation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reconciliation"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Activation -> Reversal",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"HERZ003\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reversal",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 1️ 儲存 Activation response 的 physicalCardNumber → 作為 cardNo\r",
+									"let physicalCard = pm.globals.get(\"physicalCardNumber\");\r",
+									"if (physicalCard) {\r",
+									"    pm.globals.set(\"cardNumber\", physicalCard);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 physicalCardNumber，請確認 Activation 是否執行成功\");\r",
+									"}\r",
+									"\r",
+									"// 2️ 將 terminalId 同步給 originalTerminalId\r",
+									"let terminalId = pm.globals.get(\"terminalId\");\r",
+									"if (terminalId) {\r",
+									"    pm.globals.set(\"originalTerminalId\", terminalId);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 terminalId\");\r",
+									"}\r",
+									"\r",
+									"// 3️ 將 Activation request 的 transactionNumber → 作為 originalTransNumber\r",
+									"let originalTrans = pm.globals.get(\"transactionNumber\");\r",
+									"if (originalTrans) {\r",
+									"    pm.globals.set(\"originalTransactionNumber\", originalTrans);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 transactionNumber\");\r",
+									"}\r",
+									"\r",
+									"// 4️ 產生新的 transactionNumber（隨機 11 碼）\r",
+									"let newTrans = Array.from({length: 11}, () => Math.floor(Math.random() * 10)).join('');\r",
+									"pm.globals.set(\"transactionNumber\", newTrans);\r",
+									"console.log(\" Reversal transactionNumber:\", newTrans);\r",
+									"\r",
+									"// 5️ 驗證所有變數\r",
+									"[\"cardNumber\", \"cashierId\", \"terminalId\", \"originalTerminalId\", \"originalTransactionNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    console.log(`${key}:`, pm.globals.get(key));\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful && res.referenceNumber) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Reversal 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\" Reversal 失敗:\", res.message || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"cardNo\": \"{{cardNumber}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"merchantId\": \"{{username}}\",\r\n  \"note\": \"\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{originalTerminalId}}\",\r\n  \"originalTransNumber\": \"{{originalTransactionNumber}}\",\r\n  \"reason\": \"\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"track2Data\": \"\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reversal",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reversal"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Activation -> Confirm -> Reversal",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"HERZ003\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reversal",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 1️ 儲存 Activation response 的 physicalCardNumber → 作為 cardNo\r",
+									"let physicalCard = pm.globals.get(\"physicalCardNumber\");\r",
+									"if (physicalCard) {\r",
+									"    pm.globals.set(\"cardNumber\", physicalCard);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 physicalCardNumber，請確認 Activation 是否執行成功\");\r",
+									"}\r",
+									"\r",
+									"// 2️ 將 terminalId 同步給 originalTerminalId\r",
+									"let terminalId = pm.globals.get(\"terminalId\");\r",
+									"if (terminalId) {\r",
+									"    pm.globals.set(\"originalTerminalId\", terminalId);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 terminalId\");\r",
+									"}\r",
+									"\r",
+									"// 3️ 將 Activation request 的 transactionNumber → 作為 originalTransNumber\r",
+									"let originalTrans = pm.globals.get(\"transactionNumber\");\r",
+									"if (originalTrans) {\r",
+									"    pm.globals.set(\"originalTransactionNumber\", originalTrans);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 transactionNumber\");\r",
+									"}\r",
+									"\r",
+									"// 4️ 產生新的 transactionNumber（隨機 11 碼）\r",
+									"let newTrans = Array.from({length: 11}, () => Math.floor(Math.random() * 10)).join('');\r",
+									"pm.globals.set(\"transactionNumber\", newTrans);\r",
+									"console.log(\" Reversal transactionNumber:\", newTrans);\r",
+									"\r",
+									"// 5️ 驗證所有變數\r",
+									"[\"cardNumber\", \"cashierId\", \"terminalId\", \"originalTerminalId\", \"originalTransactionNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    console.log(`${key}:`, pm.globals.get(key));\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful && res.referenceNumber) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Reversal 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\" Reversal 失敗:\", res.message || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"cardNo\": \"{{cardNumber}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"merchantId\": \"{{username}}\",\r\n  \"note\": \"\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{originalTerminalId}}\",\r\n  \"originalTransNumber\": \"{{originalTransactionNumber}}\",\r\n  \"reason\": \"\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"track2Data\": \"\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reversal",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reversal"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Redemption -> Confirm -> Reversal",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"yul001\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Redeem",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Redemption 變數確認\");\r",
+									"\r",
+									"[\r",
+									"  \"activationCardNumber\",  // 來自 Activation response.cardNumber\r",
+									"  \"cashierId\",             // 來自 Activation request.cashierId\r",
+									"  \"terminalId\",            // 來自 Activation request.terminalId\r",
+									"  \"transactionNumber\"      // 來自 Activation request.transactionNumber\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Redemption response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Redemption 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Redemption 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									"\r",
+									"// 🧹 清除不再需要的變數（視情況使用）\r",
+									"[\"activationCardNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    pm.globals.unset(key);\r",
+									"    console.log(` 已清除 ${key}`);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.7",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"merchantId\": \"{{username}}\",\n  \"terminalId\": \"{{terminalId}}\",\n  \"cashierId\": \"{{cashierId}}\",\n  \"transactionNumber\": \"{{transactionNumber}}\",\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"amount\": 10\n}\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/redemption",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"redemption"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reversal",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 1️ 儲存 Activation response 的 physicalCardNumber → 作為 cardNo\r",
+									"let physicalCard = pm.globals.get(\"physicalCardNumber\");\r",
+									"if (physicalCard) {\r",
+									"    pm.globals.set(\"cardNumber\", physicalCard);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 physicalCardNumber，請確認 Activation 是否執行成功\");\r",
+									"}\r",
+									"\r",
+									"// 2️ 將 terminalId 同步給 originalTerminalId\r",
+									"let terminalId = pm.globals.get(\"terminalId\");\r",
+									"if (terminalId) {\r",
+									"    pm.globals.set(\"originalTerminalId\", terminalId);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 terminalId\");\r",
+									"}\r",
+									"\r",
+									"// 3️ 將 Activation request 的 transactionNumber → 作為 originalTransNumber\r",
+									"let originalTrans = pm.globals.get(\"transactionNumber\");\r",
+									"if (originalTrans) {\r",
+									"    pm.globals.set(\"originalTransactionNumber\", originalTrans);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 transactionNumber\");\r",
+									"}\r",
+									"\r",
+									"// 4️ 產生新的 transactionNumber（隨機 11 碼）\r",
+									"let newTrans = Array.from({length: 11}, () => Math.floor(Math.random() * 10)).join('');\r",
+									"pm.globals.set(\"transactionNumber\", newTrans);\r",
+									"console.log(\" Reversal transactionNumber:\", newTrans);\r",
+									"\r",
+									"// 5️ 驗證所有變數\r",
+									"[\"cardNumber\", \"cashierId\", \"terminalId\", \"originalTerminalId\", \"originalTransactionNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    console.log(`${key}:`, pm.globals.get(key));\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful && res.referenceNumber) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Reversal 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\" Reversal 失敗:\", res.message || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"cardNo\": \"{{cardNumber}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"merchantId\": \"{{username}}\",\r\n  \"note\": \"\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{originalTerminalId}}\",\r\n  \"originalTransNumber\": \"{{originalTransactionNumber}}\",\r\n  \"reason\": \"\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"track2Data\": \"\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reversal",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reversal"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reload -> Reversal",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"yul001\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reload",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Reload 變數確認\");\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									"console.log(\"transactionNumber:\", pm.globals.get(\"transactionNumber\"));\r",
+									"console.log(\"cardNumber:\", pm.globals.get(\"cardNumber\")); //  Activation response.cardNumber \r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"gencode\": \"\",\r\n  \"cardNumber\": \"{{cardNumber}}\",\r\n  \"track2Data\": \"\",\r\n  \"amount\": \"10\",\r\n  \"note\": \"\",\r\n  \"reason\": \"\",\r\n  \"validityDate\": \"\",\r\n  \"mobileNo\": \"\",\r\n  \"basketAmount\": \"\",\r\n  \"basketCategories\": \"\",\r\n  \"pinCode\": \"\",\r\n  \"EAN128\": \"\",\r\n  \"bin\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reload",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reload"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reversal",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 1️ 儲存 Activation response 的 physicalCardNumber → 作為 cardNo\r",
+									"let physicalCard = pm.globals.get(\"physicalCardNumber\");\r",
+									"if (physicalCard) {\r",
+									"    pm.globals.set(\"cardNumber\", physicalCard);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 physicalCardNumber，請確認 Activation 是否執行成功\");\r",
+									"}\r",
+									"\r",
+									"// 2️ 將 terminalId 同步給 originalTerminalId\r",
+									"let terminalId = pm.globals.get(\"terminalId\");\r",
+									"if (terminalId) {\r",
+									"    pm.globals.set(\"originalTerminalId\", terminalId);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 terminalId\");\r",
+									"}\r",
+									"\r",
+									"// 3️ 將 Activation request 的 transactionNumber → 作為 originalTransNumber\r",
+									"let originalTrans = pm.globals.get(\"transactionNumber\");\r",
+									"if (originalTrans) {\r",
+									"    pm.globals.set(\"originalTransactionNumber\", originalTrans);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 transactionNumber\");\r",
+									"}\r",
+									"\r",
+									"// 4️ 產生新的 transactionNumber（隨機 11 碼）\r",
+									"let newTrans = Array.from({length: 11}, () => Math.floor(Math.random() * 10)).join('');\r",
+									"pm.globals.set(\"transactionNumber\", newTrans);\r",
+									"console.log(\" Reversal transactionNumber:\", newTrans);\r",
+									"\r",
+									"// 5️ 驗證所有變數\r",
+									"[\"cardNumber\", \"cashierId\", \"terminalId\", \"originalTerminalId\", \"originalTransactionNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    console.log(`${key}:`, pm.globals.get(key));\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful && res.referenceNumber) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Reversal 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\" Reversal 失敗:\", res.message || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"cardNo\": \"{{cardNumber}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"merchantId\": \"{{username}}\",\r\n  \"note\": \"\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{originalTerminalId}}\",\r\n  \"originalTransNumber\": \"{{originalTransactionNumber}}\",\r\n  \"reason\": \"\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"track2Data\": \"\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reversal",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reversal"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reload -> Confirm -> Reversal",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"yul001\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reload",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Reload 變數確認\");\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									"console.log(\"transactionNumber:\", pm.globals.get(\"transactionNumber\"));\r",
+									"console.log(\"cardNumber:\", pm.globals.get(\"cardNumber\")); //  Activation response.cardNumber \r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"gencode\": \"\",\r\n  \"cardNumber\": \"{{cardNumber}}\",\r\n  \"track2Data\": \"\",\r\n  \"amount\": \"10\",\r\n  \"note\": \"\",\r\n  \"reason\": \"\",\r\n  \"validityDate\": \"\",\r\n  \"mobileNo\": \"\",\r\n  \"basketAmount\": \"\",\r\n  \"basketCategories\": \"\",\r\n  \"pinCode\": \"\",\r\n  \"EAN128\": \"\",\r\n  \"bin\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reload",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reload"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reversal",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 1️ 儲存 Activation response 的 physicalCardNumber → 作為 cardNo\r",
+									"let physicalCard = pm.globals.get(\"physicalCardNumber\");\r",
+									"if (physicalCard) {\r",
+									"    pm.globals.set(\"cardNumber\", physicalCard);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 physicalCardNumber，請確認 Activation 是否執行成功\");\r",
+									"}\r",
+									"\r",
+									"// 2️ 將 terminalId 同步給 originalTerminalId\r",
+									"let terminalId = pm.globals.get(\"terminalId\");\r",
+									"if (terminalId) {\r",
+									"    pm.globals.set(\"originalTerminalId\", terminalId);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 terminalId\");\r",
+									"}\r",
+									"\r",
+									"// 3️ 將 Activation request 的 transactionNumber → 作為 originalTransNumber\r",
+									"let originalTrans = pm.globals.get(\"transactionNumber\");\r",
+									"if (originalTrans) {\r",
+									"    pm.globals.set(\"originalTransactionNumber\", originalTrans);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 transactionNumber\");\r",
+									"}\r",
+									"\r",
+									"// 4️ 產生新的 transactionNumber（隨機 11 碼）\r",
+									"let newTrans = Array.from({length: 11}, () => Math.floor(Math.random() * 10)).join('');\r",
+									"pm.globals.set(\"transactionNumber\", newTrans);\r",
+									"console.log(\" Reversal transactionNumber:\", newTrans);\r",
+									"\r",
+									"// 5️ 驗證所有變數\r",
+									"[\"cardNumber\", \"cashierId\", \"terminalId\", \"originalTerminalId\", \"originalTransactionNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    console.log(`${key}:`, pm.globals.get(key));\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful && res.referenceNumber) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Reversal 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\" Reversal 失敗:\", res.message || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"cardNo\": \"{{cardNumber}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"merchantId\": \"{{username}}\",\r\n  \"note\": \"\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{originalTerminalId}}\",\r\n  \"originalTransNumber\": \"{{originalTransactionNumber}}\",\r\n  \"reason\": \"\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"track2Data\": \"\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reversal",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reversal"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Order Creation -> Order confirm -> Order status",
+			"item": [
+				{
+					"name": "Order Creation",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 產生 clientOrderNo：MA + 10碼數字（例如 MA2510301353）\r",
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"let clientOrderNo = \"MA\" + yyyyMMddHHmm;\r",
+									"pm.globals.set(\"clientOrderNo\", clientOrderNo);\r",
+									"\r",
+									"// 產生 deliverDate：格式為 YYYY-MM-DDTHH:mm:ss.SSSZ\r",
+									"let deliverDate = now.toISOString();\r",
+									"pm.globals.set(\"deliverDate\", deliverDate);\r",
+									"\r",
+									"// terminalId / cashierId 對照 Activation\r",
+									"pm.globals.set(\"terminalId\", pm.globals.get(\"terminalId\") || \"0005\");\r",
+									"pm.globals.set(\"cashierId\", pm.globals.get(\"cashierId\") || \"0005\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Order Creation 變數確認\");\r",
+									"console.log(\"clientOrderNo:\", clientOrderNo);\r",
+									"console.log(\"deliverDate:\", deliverDate);\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Creation response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"orderId\", res.orderId); // 若 API 回傳 orderId\r",
+									"    pm.globals.set(\"orderNo\", res.orderNo); // 若 API 回傳 orderNo\r",
+									"    console.log(\" Order Created:\", res.orderId || res.orderNo);\r",
+									"} else {\r",
+									"    console.warn(\" Order Creation 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.1",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"clientOrderNo\": \"{{clientOrderNo}}\",\r\n  \"salesType\": \"MA\",\r\n  \"orderItems\": [\r\n    {\r\n      \"faceAmount\": 10,\r\n      \"quantity\": 1,\r\n      \"deliverDate\": \"{{deliverDate}}\",\r\n      \"deliverType\": 8,\r\n      \"itemCode\": \"HERZ003\",\r\n      \"message\": \"\",\r\n      \"receiverAddress\": \"\",\r\n      \"receiverEmail\": \"\",\r\n      \"receiverMobileNo\": \"\",\r\n      \"receiverName\": \"\",\r\n      \"senderEmail\": \"\",\r\n      \"senderName\": \"\"\r\n    }\r\n  ]\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderCreation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderCreation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order Confirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"orderNo\",        // 來自 Order Creation response\r",
+									"  \"terminalId\",     // 來自 Activation request\r",
+									"  \"cashierId\"       // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(`⚠️ ${key} 為空，請確認前一筆流程是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(`✅ ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Confirm response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Order Confirm 成功\");\r",
+									"} else {\r",
+									"    console.warn(\" Order Confirm 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.1",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"orderNo\": \"{{orderNo}}\",\r\n  \"shippingFee\": 0,\r\n  \"cardFee\": 0,\r\n  \"returnFee\": 0\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderConfirm",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderConfirm"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order Status",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"orderNo\",      // 來自 Order Creation response\r",
+									"  \"terminalId\"    // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認前一筆流程是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Status response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Order Status 查詢成功\");\r",
+									"    // 你可以根據 response 結構儲存其他欄位，例如：\r",
+									"    // pm.globals.set(\"orderStatus\", res.status);\r",
+									"} else {\r",
+									"    console.warn(\" Order Status 查詢失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"orderNo\": \"{{orderNo}}\",\r\n  \"numberOfPage\": 1000,\r\n  \"pageNo\": 1\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderStatus",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderStatus"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Order Creation -> Order cancel",
+			"item": [
+				{
+					"name": "Order Creation",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 產生 clientOrderNo：MA + 10碼數字（例如 MA2510301353）\r",
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"let clientOrderNo = \"MA\" + yyyyMMddHHmm;\r",
+									"pm.globals.set(\"clientOrderNo\", clientOrderNo);\r",
+									"\r",
+									"// 產生 deliverDate：格式為 YYYY-MM-DDTHH:mm:ss.SSSZ\r",
+									"let deliverDate = now.toISOString();\r",
+									"pm.globals.set(\"deliverDate\", deliverDate);\r",
+									"\r",
+									"// terminalId / cashierId 對照 Activation\r",
+									"pm.globals.set(\"terminalId\", pm.globals.get(\"terminalId\") || \"0005\");\r",
+									"pm.globals.set(\"cashierId\", pm.globals.get(\"cashierId\") || \"0005\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Order Creation 變數確認\");\r",
+									"console.log(\"clientOrderNo:\", clientOrderNo);\r",
+									"console.log(\"deliverDate:\", deliverDate);\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Creation response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"orderId\", res.orderId); // 若 API 回傳 orderId\r",
+									"    pm.globals.set(\"orderNo\", res.orderNo); // 若 API 回傳 orderNo\r",
+									"    console.log(\" Order Created:\", res.orderId || res.orderNo);\r",
+									"} else {\r",
+									"    console.warn(\" Order Creation 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.1",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"clientOrderNo\": \"{{clientOrderNo}}\",\r\n  \"salesType\": \"MA\",\r\n  \"orderItems\": [\r\n    {\r\n      \"faceAmount\": 10,\r\n      \"quantity\": 1,\r\n      \"deliverDate\": \"{{deliverDate}}\",\r\n      \"deliverType\": 8,\r\n      \"itemCode\": \"HERZ003\",\r\n      \"message\": \"\",\r\n      \"receiverAddress\": \"\",\r\n      \"receiverEmail\": \"\",\r\n      \"receiverMobileNo\": \"\",\r\n      \"receiverName\": \"\",\r\n      \"senderEmail\": \"\",\r\n      \"senderName\": \"\"\r\n    }\r\n  ]\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderCreation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderCreation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order Cancel",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"orderNo\",      // 來自最近一次 Order Creation response\r",
+									"  \"terminalId\",   // 來自 Activation request\r",
+									"  \"cashierId\"     // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(`⚠️ ${key} 為空，請確認前一筆流程是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(`✅ ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Cancel response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful || res.isSuccess) {\r",
+									"    console.log(\" Order Cancel 成功\");\r",
+									"} else {\r",
+									"    console.warn(\" Order Cancel 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.1",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"orderNo\": \"{{orderNo}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderCancel",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderCancel"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Order Creation -> Order confirm -> Order return -> Order status",
+			"item": [
+				{
+					"name": "Order Creation",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 產生 clientOrderNo：MA + 10碼數字（例如 MA2510301353）\r",
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"let clientOrderNo = \"MA\" + yyyyMMddHHmm;\r",
+									"pm.globals.set(\"clientOrderNo\", clientOrderNo);\r",
+									"\r",
+									"// 產生 deliverDate：格式為 YYYY-MM-DDTHH:mm:ss.SSSZ\r",
+									"let deliverDate = now.toISOString();\r",
+									"pm.globals.set(\"deliverDate\", deliverDate);\r",
+									"\r",
+									"// terminalId / cashierId 對照 Activation\r",
+									"pm.globals.set(\"terminalId\", pm.globals.get(\"terminalId\") || \"0005\");\r",
+									"pm.globals.set(\"cashierId\", pm.globals.get(\"cashierId\") || \"0005\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Order Creation 變數確認\");\r",
+									"console.log(\"clientOrderNo:\", clientOrderNo);\r",
+									"console.log(\"deliverDate:\", deliverDate);\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Creation response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"orderId\", res.orderId); // 若 API 回傳 orderId\r",
+									"    pm.globals.set(\"orderNo\", res.orderNo); // 若 API 回傳 orderNo\r",
+									"    console.log(\" Order Created:\", res.orderId || res.orderNo);\r",
+									"} else {\r",
+									"    console.warn(\" Order Creation 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.1",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"clientOrderNo\": \"{{clientOrderNo}}\",\r\n  \"salesType\": \"MA\",\r\n  \"orderItems\": [\r\n    {\r\n      \"faceAmount\": 10,\r\n      \"quantity\": 1,\r\n      \"deliverDate\": \"{{deliverDate}}\",\r\n      \"deliverType\": 8,\r\n      \"itemCode\": \"HERZ003\",\r\n      \"message\": \"\",\r\n      \"receiverAddress\": \"\",\r\n      \"receiverEmail\": \"\",\r\n      \"receiverMobileNo\": \"\",\r\n      \"receiverName\": \"\",\r\n      \"senderEmail\": \"\",\r\n      \"senderName\": \"\"\r\n    }\r\n  ]\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderCreation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderCreation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order Confirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"orderNo\",        // 來自 Order Creation response\r",
+									"  \"terminalId\",     // 來自 Activation request\r",
+									"  \"cashierId\"       // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(`⚠️ ${key} 為空，請確認前一筆流程是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(`✅ ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Confirm response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Order Confirm 成功\");\r",
+									"} else {\r",
+									"    console.warn(\" Order Confirm 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.1",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"orderNo\": \"{{orderNo}}\",\r\n  \"shippingFee\": 0,\r\n  \"cardFee\": 0,\r\n  \"returnFee\": 0\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderConfirm",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderConfirm"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order Return",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"orderNo\",      // 來自 Order Creation response\r",
+									"  \"terminalId\",   // 來自 Activation request\r",
+									"  \"cashierId\"     // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認前一筆流程是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\"📦 Order Return response:\", res);\r",
+									"\r",
+									"// ✅ 改用 isSuccess 判斷，不使用 isSuccessful\r",
+									"if (res.isSuccess) {\r",
+									"    console.log(\"✅ Order Return 成功\");\r",
+									"    // 你可以儲存其他欄位，例如：\r",
+									"    // pm.globals.set(\"returnReference\", res.returnReference);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Order Return 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"orderNo\": \"{{orderNo}}\",\r\n  \"returnType\": \"F\",\r\n  \"partialReturnDetails\": [\r\n    {\r\n      \"cardNoB\": \"\",\r\n      \"cardNoE\": \"\",\r\n      \"faceValue\": 10,\r\n      \"itemCode\": \"HERZ003\",\r\n      \"qty\": 1\r\n    }\r\n  ],\r\n  \"returnFee\": 0,\r\n  \"cardFee\": 0,\r\n  \"shippingFee\": 0\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderReturn",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderReturn"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order Status",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"orderNo\",      // 來自 Order Creation response\r",
+									"  \"terminalId\"    // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認前一筆流程是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Status response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Order Status 查詢成功\");\r",
+									"    // 你可以根據 response 結構儲存其他欄位，例如：\r",
+									"    // pm.globals.set(\"orderStatus\", res.status);\r",
+									"} else {\r",
+									"    console.warn(\" Order Status 查詢失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"orderNo\": \"{{orderNo}}\",\r\n  \"numberOfPage\": 1000,\r\n  \"pageNo\": 1\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderStatus",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderStatus"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Activation -> Cancel",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"yul001\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"referenceNumber\", // 來自 Activation response\r",
+									"  \"terminalId\",      // 來自 Activation request\r",
+									"  \"cashierId\"        // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Cancel response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Cancel 成功\");\r",
+									"} else {\r",
+									"    console.warn(\"❌ Cancel 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": null\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/cancelTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"cancelTransaction"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Activation -> Confirm -> Void",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"yul001\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Void",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 產生隨機 12 碼數字字串\r",
+									"function generateRandomTransactionNumber() {\r",
+									"    let result = '';\r",
+									"    for (let i = 0; i < 12; i++) {\r",
+									"        result += Math.floor(Math.random() * 10); // 每位為 0–9\r",
+									"    }\r",
+									"    return result;\r",
+									"}\r",
+									"\r",
+									"const randomTxn = generateRandomTransactionNumber();\r",
+									"pm.environment.set(\"transactionNumber\", randomTxn);\r",
+									"console.log(\"✅ 隨機 transactionNumber:\", randomTxn);\r",
+									"\r",
+									"// 防呆檢查其他必要變數\r",
+									"[\r",
+									"  \"referenceNumber\",\r",
+									"  \"terminalId\",\r",
+									"  \"cashierId\"\r",
+									"].forEach(key => {\r",
+									"  const val = pm.environment.get(key);\r",
+									"  if (!val) {\r",
+									"    console.warn(`⚠️ ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(`✅ ${key}:`, val);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Void response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Void 成功\");\r",
+									"} else {\r",
+									"    console.warn(\" Void 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{terminalId}}\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"note\": \"\",\r\n  \"reason\": \"void\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/voidTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"voidTransaction"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Redemption -> Cancel",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"yul001\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Redeem",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Redemption 變數確認\");\r",
+									"\r",
+									"[\r",
+									"  \"activationCardNumber\",  // 來自 Activation response.cardNumber\r",
+									"  \"cashierId\",             // 來自 Activation request.cashierId\r",
+									"  \"terminalId\",            // 來自 Activation request.terminalId\r",
+									"  \"transactionNumber\"      // 來自 Activation request.transactionNumber\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Redemption response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Redemption 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Redemption 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									"\r",
+									"// 🧹 清除不再需要的變數（視情況使用）\r",
+									"[\"activationCardNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    pm.globals.unset(key);\r",
+									"    console.log(` 已清除 ${key}`);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.7",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"merchantId\": \"{{username}}\",\n  \"terminalId\": \"{{terminalId}}\",\n  \"cashierId\": \"{{cashierId}}\",\n  \"transactionNumber\": \"{{transactionNumber}}\",\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"amount\": 10\n}\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/redemption",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"redemption"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"referenceNumber\", // 來自 Activation response\r",
+									"  \"terminalId\",      // 來自 Activation request\r",
+									"  \"cashierId\"        // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Cancel response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Cancel 成功\");\r",
+									"} else {\r",
+									"    console.warn(\"❌ Cancel 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": null\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/cancelTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"cancelTransaction"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Redemption -> Confirm -> Void",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"yul001\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Redeem",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Redemption 變數確認\");\r",
+									"\r",
+									"[\r",
+									"  \"activationCardNumber\",  // 來自 Activation response.cardNumber\r",
+									"  \"cashierId\",             // 來自 Activation request.cashierId\r",
+									"  \"terminalId\",            // 來自 Activation request.terminalId\r",
+									"  \"transactionNumber\"      // 來自 Activation request.transactionNumber\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Redemption response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Redemption 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Redemption 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									"\r",
+									"// 🧹 清除不再需要的變數（視情況使用）\r",
+									"[\"activationCardNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    pm.globals.unset(key);\r",
+									"    console.log(` 已清除 ${key}`);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.7",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"merchantId\": \"{{username}}\",\n  \"terminalId\": \"{{terminalId}}\",\n  \"cashierId\": \"{{cashierId}}\",\n  \"transactionNumber\": \"{{transactionNumber}}\",\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"amount\": 10\n}\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/redemption",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"redemption"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Void",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 產生隨機 12 碼數字字串\r",
+									"function generateRandomTransactionNumber() {\r",
+									"    let result = '';\r",
+									"    for (let i = 0; i < 12; i++) {\r",
+									"        result += Math.floor(Math.random() * 10); // 每位為 0–9\r",
+									"    }\r",
+									"    return result;\r",
+									"}\r",
+									"\r",
+									"const randomTxn = generateRandomTransactionNumber();\r",
+									"pm.environment.set(\"transactionNumber\", randomTxn);\r",
+									"console.log(\"✅ 隨機 transactionNumber:\", randomTxn);\r",
+									"\r",
+									"// 防呆檢查其他必要變數\r",
+									"[\r",
+									"  \"referenceNumber\",\r",
+									"  \"terminalId\",\r",
+									"  \"cashierId\"\r",
+									"].forEach(key => {\r",
+									"  const val = pm.environment.get(key);\r",
+									"  if (!val) {\r",
+									"    console.warn(`⚠️ ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(`✅ ${key}:`, val);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Void response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Void 成功\");\r",
+									"} else {\r",
+									"    console.warn(\" Void 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{terminalId}}\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"note\": \"\",\r\n  \"reason\": \"void\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/voidTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"voidTransaction"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reload -> Cancel",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"yul001\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reload",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Reload 變數確認\");\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									"console.log(\"transactionNumber:\", pm.globals.get(\"transactionNumber\"));\r",
+									"console.log(\"cardNumber:\", pm.globals.get(\"cardNumber\")); //  Activation response.cardNumber \r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"gencode\": \"\",\r\n  \"cardNumber\": \"{{cardNumber}}\",\r\n  \"track2Data\": \"\",\r\n  \"amount\": \"10\",\r\n  \"note\": \"\",\r\n  \"reason\": \"\",\r\n  \"validityDate\": \"\",\r\n  \"mobileNo\": \"\",\r\n  \"basketAmount\": \"\",\r\n  \"basketCategories\": \"\",\r\n  \"pinCode\": \"\",\r\n  \"EAN128\": \"\",\r\n  \"bin\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reload",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reload"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"referenceNumber\", // 來自 Activation response\r",
+									"  \"terminalId\",      // 來自 Activation request\r",
+									"  \"cashierId\"        // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Cancel response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Cancel 成功\");\r",
+									"} else {\r",
+									"    console.warn(\"❌ Cancel 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": null\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/cancelTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"cancelTransaction"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Redemption -> Reversal",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"HERZ003\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Redeem",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Redemption 變數確認\");\r",
+									"\r",
+									"[\r",
+									"  \"activationCardNumber\",  // 來自 Activation response.cardNumber\r",
+									"  \"cashierId\",             // 來自 Activation request.cashierId\r",
+									"  \"terminalId\",            // 來自 Activation request.terminalId\r",
+									"  \"transactionNumber\"      // 來自 Activation request.transactionNumber\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(` ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Redemption response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Redemption 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Redemption 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									"\r",
+									"// 🧹 清除不再需要的變數（視情況使用）\r",
+									"[\"activationCardNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    pm.globals.unset(key);\r",
+									"    console.log(` 已清除 ${key}`);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.7",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"merchantId\": \"{{username}}\",\n  \"terminalId\": \"{{terminalId}}\",\n  \"cashierId\": \"{{cashierId}}\",\n  \"transactionNumber\": \"{{transactionNumber}}\",\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"amount\": 10\n}\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/redemption",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"redemption"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reversal",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 1️ 儲存 Activation response 的 physicalCardNumber → 作為 cardNo\r",
+									"let physicalCard = pm.globals.get(\"physicalCardNumber\");\r",
+									"if (physicalCard) {\r",
+									"    pm.globals.set(\"cardNumber\", physicalCard);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 physicalCardNumber，請確認 Activation 是否執行成功\");\r",
+									"}\r",
+									"\r",
+									"// 2️ 將 terminalId 同步給 originalTerminalId\r",
+									"let terminalId = pm.globals.get(\"terminalId\");\r",
+									"if (terminalId) {\r",
+									"    pm.globals.set(\"originalTerminalId\", terminalId);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 terminalId\");\r",
+									"}\r",
+									"\r",
+									"// 3️ 將 Activation request 的 transactionNumber → 作為 originalTransNumber\r",
+									"let originalTrans = pm.globals.get(\"transactionNumber\");\r",
+									"if (originalTrans) {\r",
+									"    pm.globals.set(\"originalTransactionNumber\", originalTrans);\r",
+									"} else {\r",
+									"    console.warn(\" 未找到 transactionNumber\");\r",
+									"}\r",
+									"\r",
+									"// 4️ 產生新的 transactionNumber（隨機 11 碼）\r",
+									"let newTrans = Array.from({length: 11}, () => Math.floor(Math.random() * 10)).join('');\r",
+									"pm.globals.set(\"transactionNumber\", newTrans);\r",
+									"console.log(\" Reversal transactionNumber:\", newTrans);\r",
+									"\r",
+									"// 5️ 驗證所有變數\r",
+									"[\"cardNumber\", \"cashierId\", \"terminalId\", \"originalTerminalId\", \"originalTransactionNumber\", \"transactionNumber\"].forEach(key => {\r",
+									"    console.log(`${key}:`, pm.globals.get(key));\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful && res.referenceNumber) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"    console.log(\" Reversal 成功，referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\" Reversal 失敗:\", res.message || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"cardNo\": \"{{cardNumber}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"merchantId\": \"{{username}}\",\r\n  \"note\": \"\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{originalTerminalId}}\",\r\n  \"originalTransNumber\": \"{{originalTransactionNumber}}\",\r\n  \"reason\": \"\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"track2Data\": \"\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reversal",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reversal"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reload -> Confirm -> Void",
+			"item": [
+				{
+					"name": "Activate",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"HERZ003\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reload",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" Reload 變數確認\");\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									"console.log(\"transactionNumber:\", pm.globals.get(\"transactionNumber\"));\r",
+									"console.log(\"cardNumber:\", pm.globals.get(\"cardNumber\")); //  Activation response.cardNumber \r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"gencode\": \"\",\r\n  \"cardNumber\": \"{{cardNumber}}\",\r\n  \"track2Data\": \"\",\r\n  \"amount\": \"10\",\r\n  \"note\": \"\",\r\n  \"reason\": \"\",\r\n  \"validityDate\": \"\",\r\n  \"mobileNo\": \"\",\r\n  \"basketAmount\": \"\",\r\n  \"basketCategories\": \"\",\r\n  \"pinCode\": \"\",\r\n  \"EAN128\": \"\",\r\n  \"bin\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/reload",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"reload"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Void",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 產生隨機 12 碼數字字串\r",
+									"function generateRandomTransactionNumber() {\r",
+									"    let result = '';\r",
+									"    for (let i = 0; i < 12; i++) {\r",
+									"        result += Math.floor(Math.random() * 10); // 每位為 0–9\r",
+									"    }\r",
+									"    return result;\r",
+									"}\r",
+									"\r",
+									"const randomTxn = generateRandomTransactionNumber();\r",
+									"pm.environment.set(\"transactionNumber\", randomTxn);\r",
+									"console.log(\"✅ 隨機 transactionNumber:\", randomTxn);\r",
+									"\r",
+									"// 防呆檢查其他必要變數\r",
+									"[\r",
+									"  \"referenceNumber\",\r",
+									"  \"terminalId\",\r",
+									"  \"cashierId\"\r",
+									"].forEach(key => {\r",
+									"  const val = pm.environment.get(key);\r",
+									"  if (!val) {\r",
+									"    console.warn(`⚠️ ${key} 為空，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(`✅ ${key}:`, val);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Void response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Void 成功\");\r",
+									"} else {\r",
+									"    console.warn(\" Void 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"originalMerchantId\": \"{{username}}\",\r\n  \"originalTerminalId\": \"{{terminalId}}\",\r\n  \"originalCashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"note\": \"\",\r\n  \"reason\": \"void\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/voidTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"voidTransaction"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Balance",
+			"item": [
+				{
+					"name": "Activate Copy",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"\r",
+									"// 產生交易編號\r",
+									"pm.globals.set(\"transactionNumber\", yyyyMMddHHmm);\r",
+									"\r",
+									"// 設定固定欄位（可改為動態）\r",
+									"pm.globals.set(\"terminalId\", \"0008\");\r",
+									"pm.globals.set(\"cashierId\", \"0008\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Activation Pre-request\");\r",
+									"console.log(\"transactionNumber:\", yyyyMMddHHmm);\r",
+									"console.log(\"terminalId:\", \"0008\");\r",
+									"console.log(\"cashierId:\", \"0008\");\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"if (res.isSuccessful) {\r",
+									"    const body = JSON.parse(pm.request.body);\r",
+									"\r",
+									"    // 儲存 request 中的欄位（給後續流程用）\r",
+									"    pm.globals.set(\"terminalId\", body.terminalId);\r",
+									"    pm.globals.set(\"cashierId\", body.cashierId);\r",
+									"    pm.globals.set(\"transactionNumber\", body.transactionNumber);\r",
+									"\r",
+									"    // 儲存 response 中的卡號（給 Redemption / Reconciliation 用）\r",
+									"    pm.globals.set(\"cardNumber\", res.cardNumber);\r",
+									"    pm.globals.set(\"physicalCardNumber\", res.physicalCardNumber);\r",
+									"    pm.globals.set(\"referenceNumber\", res.referenceNumber); // 給 ConfirmTransaction 用\r",
+									"\r",
+									"    // 驗證輸出\r",
+									"    console.log(\" Activation 成功\");\r",
+									"    console.log(\"cardNumber:\", res.cardNumber);\r",
+									"    console.log(\"physicalCardNumber:\", res.physicalCardNumber);\r",
+									"    console.log(\"referenceNumber:\", res.referenceNumber);\r",
+									"} else {\r",
+									"    console.warn(\"❌ Activation 失敗:\", res.errorMessage || res);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.3",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"{{terminalId}}\",\r\n    \"cashierId\": \"{{cashierId}}\",\r\n    \"gencode\": \"HERZ003\",\r\n    \"transactionNumber\": \"{{transactionNumber}}\",\r\n    \"cardNumber\": \"\",\r\n    \"amount\": 50\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/activation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Comfirm Copy",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"referenceNumber:\", pm.environment.get(\"referenceNumber\"));\r",
+									"console.log(\"terminalId:\", pm.environment.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.environment.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"referenceNumber\": \"{{referenceNumber}}\",\r\n  \"note\": \"\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/confirmTransaction",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"confirmTransaction"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Balance",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"🧪 Balance 查詢前變數確認\");\r",
+									"\r",
+									"[\r",
+									"  \"terminalId\",\r",
+									"  \"cashierId\",\r",
+									"  \"transactionNumber\",\r",
+									"  \"cardNumber\"\r",
+									"].forEach(key => {\r",
+									"  const val = pm.globals.get(key);\r",
+									"  if (!val || val.includes(\"{{\")) {\r",
+									"    throw new Error(` [Balance] ${key} 為空或未解析，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` [Balance] ${key}:`, val);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Balance response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Balance 查詢成功，餘額為:\", res.balance);\r",
+									"    pm.globals.set(\"balance\", res.balance); // 可選：儲存餘額供後續使用\r",
+									"} else {\r",
+									"    console.warn(\" Balance 查詢失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"    pm.globals.set(\"balance\", null);\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.7",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"cardNumber\": \"{{cardNumber}}\"\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/balance",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"balance"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "queryTransactions",
+			"item": [
+				{
+					"name": "Order Creation",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 產生 clientOrderNo：MA + 10碼數字（例如 MA2510301353）\r",
+									"let now = new Date();\r",
+									"let yyyyMMddHHmm = now.toISOString().replace(/[-:T]/g, '').slice(0, 12);\r",
+									"let clientOrderNo = \"MA\" + yyyyMMddHHmm;\r",
+									"pm.globals.set(\"clientOrderNo\", clientOrderNo);\r",
+									"\r",
+									"// 產生 deliverDate：格式為 YYYY-MM-DDTHH:mm:ss.SSSZ\r",
+									"let deliverDate = now.toISOString();\r",
+									"pm.globals.set(\"deliverDate\", deliverDate);\r",
+									"\r",
+									"// terminalId / cashierId 對照 Activation\r",
+									"pm.globals.set(\"terminalId\", pm.globals.get(\"terminalId\") || \"0005\");\r",
+									"pm.globals.set(\"cashierId\", pm.globals.get(\"cashierId\") || \"0005\");\r",
+									"\r",
+									"// 驗證輸出\r",
+									"console.log(\"🧪 Order Creation 變數確認\");\r",
+									"console.log(\"clientOrderNo:\", clientOrderNo);\r",
+									"console.log(\"deliverDate:\", deliverDate);\r",
+									"console.log(\"terminalId:\", pm.globals.get(\"terminalId\"));\r",
+									"console.log(\"cashierId:\", pm.globals.get(\"cashierId\"));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Creation response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    pm.globals.set(\"orderId\", res.orderId); // 若 API 回傳 orderId\r",
+									"    pm.globals.set(\"orderNo\", res.orderNo); // 若 API 回傳 orderNo\r",
+									"    console.log(\" Order Created:\", res.orderId || res.orderNo);\r",
+									"} else {\r",
+									"    console.warn(\" Order Creation 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.1",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"clientOrderNo\": \"{{clientOrderNo}}\",\r\n  \"salesType\": \"MA\",\r\n  \"orderItems\": [\r\n    {\r\n      \"faceAmount\": 10,\r\n      \"quantity\": 1,\r\n      \"deliverDate\": \"{{deliverDate}}\",\r\n      \"deliverType\": 8,\r\n      \"itemCode\": \"HERZ003\",\r\n      \"message\": \"\",\r\n      \"receiverAddress\": \"\",\r\n      \"receiverEmail\": \"\",\r\n      \"receiverMobileNo\": \"\",\r\n      \"receiverName\": \"\",\r\n      \"senderEmail\": \"\",\r\n      \"senderName\": \"\"\r\n    }\r\n  ]\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderCreation",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderCreation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order Confirm",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// 驗證必要變數是否存在\r",
+									"[\r",
+									"  \"orderNo\",        // 來自 Order Creation response\r",
+									"  \"terminalId\",     // 來自 Activation request\r",
+									"  \"cashierId\"       // 來自 Activation request\r",
+									"].forEach(key => {\r",
+									"  let value = pm.globals.get(key);\r",
+									"  if (!value) {\r",
+									"    console.warn(`⚠️ ${key} 為空，請確認前一筆流程是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(`✅ ${key}:`, value);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"console.log(\" Order Confirm response:\", res);\r",
+									"\r",
+									"if (res.isSuccessful) {\r",
+									"    console.log(\" Order Confirm 成功\");\r",
+									"} else {\r",
+									"    console.warn(\" Order Confirm 失敗:\", res.errorMessage || \"Unknown error\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "2.1",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"orderNo\": \"{{orderNo}}\",\r\n  \"shippingFee\": 0,\r\n  \"cardFee\": 0,\r\n  \"returnFee\": 0\r\n}\r\n"
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/orderConfirm",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"orderConfirm"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "queryTransactions",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let jsonData = pm.response.json();\r",
+									"\r",
+									"const expectedStructure = {\r",
+									"    \"isSuccessful\": 0,\r",
+									"    \"cardStatus\": \"\",\r",
+									"    \"expiryDate\": \"\",\r",
+									"    \"balance\": 0,\r",
+									"    \"cardNumber\": \"\",\r",
+									"    \"eGiftCardUrl\": \"\",\r",
+									"    \"transactionRecord\": [\r",
+									"        {\r",
+									"            \"merchantId\": \"\",\r",
+									"            \"terminalId\": \"\",\r",
+									"            \"cashierId\": \"\",\r",
+									"            \"transactionTime\": \"\",\r",
+									"            \"transactionType\": \"\",\r",
+									"            \"transactionNumber\": \"\",\r",
+									"            \"referenceNumber\": \"\",\r",
+									"            \"previousBalance\": 0,\r",
+									"            \"currency\": \"\",\r",
+									"            \"transactionAmount\": 0,\r",
+									"            \"balance\": 0,\r",
+									"            \"storeName\": \"\",\r",
+									"            \"transactionStatus\": \"\",\r",
+									"            \"zipCode\": \"\",\r",
+									"            \"address1\": \"\",\r",
+									"            \"address2\": \"\"\r",
+									"        }\r",
+									"    ]\r",
+									"};\r",
+									"\r",
+									"function checkFields(expected, actual, path = \"\") {\r",
+									"    for (let key in expected) {\r",
+									"        const fullPath = path ? `${path}.${key}` : key;\r",
+									"        pm.test(`Field exists: ${fullPath}`, function () {\r",
+									"            pm.expect(actual).to.have.property(key);\r",
+									"        });\r",
+									"\r",
+									"        // 遞迴檢查物件\r",
+									"        if (\r",
+									"            typeof expected[key] === \"object\" &&\r",
+									"            expected[key] !== null &&\r",
+									"            !Array.isArray(expected[key])\r",
+									"        ) {\r",
+									"            checkFields(expected[key], actual[key], fullPath);\r",
+									"        }\r",
+									"\r",
+									"        // 檢查陣列內部欄位（只檢查第一個元素）\r",
+									"        if (Array.isArray(expected[key]) && expected[key].length > 0) {\r",
+									"            pm.test(`Array exists: ${fullPath}`, function () {\r",
+									"                pm.expect(actual[key]).to.be.an(\"array\").that.is.not.empty;\r",
+									"            });\r",
+									"            checkFields(expected[key][0], actual[key][0], `${fullPath}[0]`);\r",
+									"        }\r",
+									"    }\r",
+									"}\r",
+									"\r",
+									"checkFields(expectedStructure, jsonData);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\" queryTransactions 變數確認\");\r",
+									"\r",
+									"[\r",
+									"  \"terminalId\",\r",
+									"  \"cashierId\",\r",
+									"  \"transactionNumber\",\r",
+									"  \"cardNumber\"\r",
+									"].forEach(key => {\r",
+									"  const val = pm.globals.get(key);\r",
+									"  if (!val || val.includes(\"{{\")) {\r",
+									"    throw new Error(` [queryTransactions] ${key} 為空或未解析，請確認 Activation 是否成功儲存`);\r",
+									"  } else {\r",
+									"    console.log(` [queryTransactions] ${key}:`, val);\r",
+									"  }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "X-WSRG-API-Version",
+								"value": "{{ApiVersion}}",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"merchantId\": \"{{username}}\",\r\n  \"terminalId\": \"{{terminalId}}\",\r\n  \"cashierId\": \"{{cashierId}}\",\r\n  \"transactionNumber\": \"{{transactionNumber}}\",\r\n  \"gencode\": \"HERZ003\",\r\n  \"cardNumber\": \"{{cardNumber}}\",\r\n  \"track2Data\": \"\",\r\n  \"amount\": 10,\r\n  \"note\": \"\",\r\n  \"reason\": \"\",\r\n  \"validityDate\": \"\",\r\n  \"mobileNo\": \"\",\r\n  \"basketAmount\": \"\",\r\n  \"basketCategories\": \"\",\r\n  \"pinCode\": \"\",\r\n  \"EAN128\": \"\",\r\n  \"bin\": \"\"\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{DEV_URL}}/queryTransactions",
+							"host": [
+								"{{DEV_URL}}"
+							],
+							"path": [
+								"queryTransactions"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Get Products",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// 解析回傳 JSON\r",
+							"let jsonData = pm.response.json();\r",
+							"\r",
+							"// 確認 productList 是否存在\r",
+							"if (jsonData.productList) {\r",
+							"    let count = jsonData.productList.length;\r",
+							"    console.log(\"📦 Product List 長度:\", count);\r",
+							"\r",
+							"    // 印出每個產品的 productName\r",
+							"    jsonData.productList.forEach((item, index) => {\r",
+							"        console.log(`產品 ${index + 1}: ${item.productName}`);\r",
+							"    });\r",
+							"\r",
+							"    // 存成環境變數（例如第一個產品名稱）\r",
+							"    pm.environment.set(\"firstProductName\", jsonData.productList[0].productName);\r",
+							"} else {\r",
+							"    console.log(\"⚠️ 回應中沒有 productList\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "X-WSRG-API-Version",
+						"value": "2.17",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"merchantId\": \"{{username}}\",\r\n    \"terminalId\": \"099\"\r\n}"
+				},
+				"url": {
+					"raw": "{{DEV_URL}}/getProducts",
+					"host": [
+						"{{DEV_URL}}"
+					],
+					"path": [
+						"getProducts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetBuInfo",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-WSRG-API-Version",
+						"value": "2.11",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"merchantId\": \"{{username}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{DEV_URL}}/getBuInfo",
+					"host": [
+						"{{DEV_URL}}"
+					],
+					"path": [
+						"getBuInfo"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "DEV_URL",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "username",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "password",
+			"value": "",
+			"type": "default"
+		}
+	]
+}
